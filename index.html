@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fulcrum — Personal Finance</title>
+<meta name="description" content="Fulcrum is a local-first personal finance application. Built for personal use; not distributed publicly.">
+
+<style>
+  /* ──────────────────────────────────────────────────────────────────────
+     Fulcrum design tokens
+     ────────────────────────────────────────────────────────────────────── */
+  :root {
+    --bg:             #F1EEE8;
+    --surface:        #FFFFFF;
+    --surface-sub:    #EAE7E0;
+    --surface-input:  #F4F1EC;
+    --border:         rgba(160, 150, 135, 0.20);
+    --border-sub:     rgba(160, 150, 135, 0.13);
+    --border-strong:  rgba(160, 150, 135, 0.35);
+    --text-primary:   #2C2820;
+    --text-secondary: #6A6460;
+    --text-muted:     #C0BAB2;
+    --accent:         #5E8A70;
+    --accent-text:    #3E6A52;
+    --warning:        #C9A870;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: "Helvetica Neue", Helvetica, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 400;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100vh;
+    padding: 64px 24px 48px;
+  }
+
+  main {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  /* ──────────────────────────────────────────────────────────────────────
+     Header — mark + wordmark stacked
+     ────────────────────────────────────────────────────────────────────── */
+  .hero {
+    text-align: center;
+    margin-bottom: 56px;
+  }
+
+  .hero svg.mark {
+    display: block;
+    margin: 0 auto 22px;
+    width: 80px;
+    height: 80px;
+  }
+
+  .hero .wordmark {
+    font-size: 28px;
+    font-weight: 300;
+    letter-spacing: 6px;
+    color: var(--text-primary);
+    margin: 0 0 8px;
+  }
+
+  .hero .descriptor {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 3.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .tagline {
+    margin: 40px auto 0;
+    max-width: 460px;
+    font-size: 16px;
+    font-weight: 300;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    text-align: center;
+  }
+
+  /* ──────────────────────────────────────────────────────────────────────
+     Cards
+     ────────────────────────────────────────────────────────────────────── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 18px;
+  }
+
+  .eyebrow {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 0 0 14px;
+  }
+
+  .card h2 {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin: 0 0 14px;
+  }
+
+  .card p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin: 0 0 12px;
+  }
+
+  .card p:last-child { margin-bottom: 0; }
+
+  .card p strong {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  /* ──────────────────────────────────────────────────────────────────────
+     Definition list — used for the security card
+     ────────────────────────────────────────────────────────────────────── */
+  dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  dl > div {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border-sub);
+  }
+
+  dl > div:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  dt {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  @media (max-width: 520px) {
+    dl > div { grid-template-columns: 1fr; gap: 4px; }
+    dt { font-size: 11px; color: var(--text-muted); }
+  }
+
+  /* ──────────────────────────────────────────────────────────────────────
+     Footer
+     ────────────────────────────────────────────────────────────────────── */
+  footer {
+    margin-top: 56px;
+    padding-top: 28px;
+    border-top: 1px solid var(--border-strong);
+    text-align: center;
+  }
+
+  footer p {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin: 0;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  footer .year {
+    display: block;
+    margin-top: 8px;
+    letter-spacing: 1.2px;
+  }
+
+  /* Subtle entry — no bouncy animations, just a quiet fade */
+  main > * { opacity: 0; animation: rise 0.6s ease forwards; }
+  main > *:nth-child(1) { animation-delay: 0.00s; }
+  main > *:nth-child(2) { animation-delay: 0.08s; }
+  main > *:nth-child(3) { animation-delay: 0.16s; }
+  main > *:nth-child(4) { animation-delay: 0.24s; }
+  main > *:nth-child(5) { animation-delay: 0.32s; }
+  main > *:nth-child(6) { animation-delay: 0.40s; }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    main > * { opacity: 1; animation: none; }
+  }
+</style>
+</head>
+
+<body>
+
+<main>
+
+  <!-- ────────────────────────────────────────────────────────────────────
+       Hero — mark + wordmark + tagline
+       ──────────────────────────────────────────────────────────────────── -->
+  <section class="hero">
+    <!--
+      Orbit mark — exact geometry from icons.py _mark(d=80).
+      Three concentric elements: orbit ring (stroke), central mass, two
+      satellites positioned at ±0.707 × orbit_r on the ring (10:30 and 4:30).
+    -->
+    <svg class="mark" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Fulcrum mark">
+      <circle cx="40" cy="40" r="38.56" stroke="#E6E2DC" stroke-width="1"/>
+      <circle cx="40" cy="40" r="22.02" fill="#2C2820"/>
+      <circle cx="12.74" cy="12.74" r="14.17" fill="#5E8A70"/>
+      <circle cx="67.26" cy="67.26" r="10.46" fill="#C9A870"/>
+    </svg>
+
+    <h1 class="wordmark">FULCRUM</h1>
+    <p class="descriptor">PERSONAL FINANCE</p>
+
+    <p class="tagline">
+      A local-first personal finance application. Built for personal use,
+      kept on the user's own device.
+    </p>
+  </section>
+
+  <!-- ────────────────────────────────────────────────────────────────────
+       About — what it is and isn't
+       ──────────────────────────────────────────────────────────────────── -->
+  <section class="card">
+    <p class="eyebrow">About</p>
+    <p>
+      Fulcrum is a desktop application that helps a single person track
+      their own bank transactions, budget, and net worth across multiple
+      currencies. It is currently in development and is <strong>not
+      distributed publicly</strong>; the author is the sole operator and
+      the sole end user.
+    </p>
+    <p>
+      The application runs locally on the user's own computer. There is no
+      hosted service, no cloud database, no shared infrastructure, no
+      account system, and no consumer-facing endpoint. All financial data
+      lives in a single encrypted file on the user's device.
+    </p>
+  </section>
+
+  <!-- ────────────────────────────────────────────────────────────────────
+       Architecture — how data moves
+       ──────────────────────────────────────────────────────────────────── -->
+  <section class="card">
+    <p class="eyebrow">Architecture</p>
+    <p>
+      Fulcrum connects directly to the user's own banks via two licenced
+      account-information providers — <strong>Plaid</strong> for accounts
+      in the United States, and <strong>Enable Banking</strong> (PSD2) for
+      accounts in the European Economic Area. Both flows authenticate the
+      user against their bank, never against Fulcrum.
+    </p>
+    <p>
+      Retrieved transactions, account balances, and access tokens are
+      written directly into a local SQLCipher vault on the user's
+      machine. <strong>Nothing is transmitted off-device except for the
+      direct API calls to Plaid and Enable Banking themselves.</strong>
+      No telemetry, no analytics, no crash reporting, no backups to any
+      external service.
+    </p>
+  </section>
+
+  <!-- ────────────────────────────────────────────────────────────────────
+       Security posture
+       ──────────────────────────────────────────────────────────────────── -->
+  <section class="card">
+    <p class="eyebrow">Security posture</p>
+    <dl>
+      <div>
+        <dt>Storage</dt>
+        <dd>SQLCipher AES-256 encryption-at-rest for the entire vault, including all access tokens, API credentials, and transaction data.</dd>
+      </div>
+      <div>
+        <dt>Key derivation</dt>
+        <dd>SQLCipher 4 default PBKDF2-HMAC-SHA512 (256,000 iterations). 12-character minimum vault password.</dd>
+      </div>
+      <div>
+        <dt>Transport</dt>
+        <dd>TLS 1.2 or higher for all Plaid and Enable Banking API traffic. Self-signed RSA-2048 certificate for the local OAuth callback (scoped to 127.0.0.1 only).</dd>
+      </div>
+      <div>
+        <dt>Credential handling</dt>
+        <dd>A redacting log formatter strips client identifiers, secrets, access tokens, and public tokens before any log line is written.</dd>
+      </div>
+      <div>
+        <dt>Session</dt>
+        <dd>Auto-lock on idle (configurable, 5 minutes default) closes the database connection and requires the vault password to resume.</dd>
+      </div>
+      <div>
+        <dt>Audit</dt>
+        <dd>Local append-only audit log captures imports, syncs, edits, deletions, and connector lifecycle events.</dd>
+      </div>
+      <div>
+        <dt>File permissions</dt>
+        <dd>TLS key material and certificates stored with 0600 permissions in the user's home directory.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <!-- ────────────────────────────────────────────────────────────────────
+       Status / scope
+       ──────────────────────────────────────────────────────────────────── -->
+  <section class="card">
+    <p class="eyebrow">Status</p>
+    <p>
+      Fulcrum is in active development for the author's personal use. It is
+      not offered for download, has no consumer-facing surface, and has no
+      stated launch plans. This page exists to provide context to
+      integration partners reviewing the application's architecture.
+    </p>
+    <p>
+      If Fulcrum is ever distributed to other users, a privacy policy and a
+      data deletion and retention policy aligned with applicable data
+      privacy laws would be published before that distribution.
+    </p>
+  </section>
+
+  <!-- ────────────────────────────────────────────────────────────────────
+       Footer
+       ──────────────────────────────────────────────────────────────────── -->
+  <footer>
+    <p>
+      Fulcrum is a personal-use application. Nothing on this page should be
+      construed as a product offering, financial advice, or solicitation.
+      <span class="year">2026</span>
+    </p>
+  </footer>
+
+</main>
+
+</body>
+</html>
